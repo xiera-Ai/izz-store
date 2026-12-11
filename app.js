@@ -436,25 +436,29 @@ function route(force) {
 addEventListener("hashchange", () => route());
 
 /* ---------- admin overrides from db (signed-in viewers) ---------- */
-async function loadOverrides() {
+async function sbGet(path) {
+  const cfg = window.IZZ_SB || {};
+  if (!cfg.url || !cfg.key) return null;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
   try {
-    const use = window.claude?.use; if (!use) return;
-    const db = await use("db"); if (!db) return;
-    const timer = new Promise(r => setTimeout(r, 10000));
-    const snap = await Promise.race([db.collection("products").get(), timer]); if (!snap) return;
-    let changed = false;
-    snap.docs.forEach(d => {
-      const v = d.data(); const id = d.id; const cur = byId(id);
-      if (cur) Object.assign(cur, v); else if (v && v.img && v.g) products.push({ id, angles: [], ...v });
-      changed = true;
-    });
-    const s = await Promise.race([db.doc("settings/site").get(), timer]);
-    if (s && s.exists && /^\d{8,15}$/.test(String(s.data().whatsapp || ""))) { WA = String(s.data().whatsapp); changed = true; }
-    if (changed) { render(); buildNav(); }
-  } catch {}
+    const r = await fetch(cfg.url + "/rest/v1/" + path, { headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key }, signal: ctl.signal });
+    return r.ok ? await r.json() : null;
+  } catch { return null; } finally { clearTimeout(tm); }
+}
+function useCatalog(rows, wa) {
+  if (Array.isArray(rows) && rows.length) products = rows.map(r => ({ angles: [], ...r.data, id: r.id, order: r.sort ?? r.data.order ?? 0 }));
+  if (/^\d{8,15}$/.test(String(wa || ""))) WA = String(wa);
+}
+async function loadOverrides() {
+  const [rows, set] = await Promise.all([sbGet("products?select=id,data,sort"), sbGet("settings?select=key,value")]);
+  if (!rows) return;
+  const wa = (set || []).find(s => s.key === "whatsapp")?.value;
+  useCatalog(rows, wa); store.set("cat", { rows, wa, at: Date.now() });
+  render(); buildNav();
 }
 
 /* ---------- start ---------- */
+try { const c = store.get("cat", null); if (c && Date.now() - c.at < 7 * 864e5) useCatalog(c.rows, c.wa); } catch {}
 applyTheme(); applyLang(); route(true);
 document.body.classList.add("ready");
 setTimeout(loadOverrides, 0);

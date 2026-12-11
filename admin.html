@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة إدارة عز</title>
-<meta name="claude:search" content="لوحة إدارة متجر عز للملابس: تعديل أسماء المنتجات وأسعارها وصورها ومقاساتها وإخفاؤها، وتغيير رقم واتساب الطلبات.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="logo/izz-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -43,6 +42,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .danger{color:var(--accent-text);font-weight:700;min-height:44px;text-decoration:underline}
 .err{color:var(--accent-text);font-weight:500;min-height:22px}
+.login{min-height:70vh;display:grid;place-items:center}
+.login-card{width:min(400px,100%);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.login-card h2{margin:0;font-size:24px}
+.login-card label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.login-card input{min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--bg);color:var(--fg)}
+.login-card .btn{justify-content:center}
 @media (max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -50,10 +55,22 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 <header class="adm-h"><div class="wrap">
   <a href="index.html#/" aria-label="المتجر"><img src="logo/izz-ar-sticker.svg" alt="عز" width="47" height="36"></a>
   <h1 style="margin:0;font-size:20px">لوحة الإدارة</h1>
-  <nav><button class="btn" id="newBtn" type="button">منتج جديد</button><button class="btn ghost" id="exportBtn" type="button">نسخ البيانات</button></nav>
+  <nav><span id="who" style="color:var(--muted);font-size:14px;align-self:center" dir="ltr"></span><button class="btn ghost" id="outBtn" type="button" hidden>تسجيل الخروج</button></nav>
 </div></header>
 <main class="adm-main"><div class="wrap">
+  <section id="loginView" class="login" aria-labelledby="loginH">
+    <form id="loginForm" class="login-card">
+      <img src="logo/izz-ar-sticker.svg" alt="" width="78" height="60">
+      <h2 id="loginH">دخول المسؤولين</h2>
+      <label>البريد الإلكتروني<input name="email" type="email" required autocomplete="username" dir="ltr"></label>
+      <label>كلمة المرور<input name="password" type="password" required autocomplete="current-password" dir="ltr" minlength="6"></label>
+      <p class="err" id="loginMsg" role="alert"></p>
+      <button class="btn" id="loginBtn" type="submit">دخول</button>
+    </form>
+  </section>
+  <div id="panel" hidden>
   <div class="status" id="status" role="status">جارٍ الاتصال بقاعدة البيانات…</div>
+  <div id="importBox" class="status warn" hidden><p style="margin:0 0 10px">قاعدة البيانات فارغة. انقل المنتجات الحالية إليها مرة واحدة فقط، ثم تتم كل التعديلات من هنا.</p><button class="btn" id="importBtn" type="button">نقل المنتجات الحالية إلى قاعدة البيانات</button></div>
   <form class="tools" id="settingsForm" style="background:var(--bg);padding:14px;border-radius:14px;border:1px solid var(--line)">
     <label for="wa" style="font-weight:700">رقم واتساب الطلبات</label>
     <input id="wa" inputmode="numeric" pattern="\d{8,15}" placeholder="905xxxxxxxxx" style="max-width:240px" dir="ltr">
@@ -65,8 +82,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <label for="cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">القسم</label>
     <select id="cat"><option value="">كل الأقسام</option><option>تيشيرت</option><option>بولو</option><option>هودي</option><option>سويت شيرت</option><option>بنطلون</option><option>جاكيت</option></select>
     <span id="count" style="color:var(--muted)"></span>
+    <button class="btn" id="newBtn" type="button">منتج جديد</button>
   </div>
   <div class="rows" id="rows"></div>
+  </div>
 </div></main>
 
 <dialog id="dlg" aria-labelledby="dlgH">
@@ -96,6 +115,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </form>
 </dialog>
 <script src="data.js"></script>
-<script src="admin.js"></script>
+<script src="config.js"></script>
+<script type="module" src="admin.js"></script>
 </body>
 </html>
