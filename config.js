@@ -1,3 +1,3 @@
-// Supabase project for the izz store. The publishable (anon) key is safe in the browser:
+// Supabase project for the izz store. The publishable key is safe in the browser:
 // row level security decides who can change anything.
-window.IZZ_SB = { url: "", key: "" };
+window.IZZ_SB = { url: "https://tujyujajvdjdgkonfquk.supabase.co", key: "sb_publishable_sNO-2sAsUvbMYZo0vME_Ew_pPXstzGp" };

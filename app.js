@@ -441,7 +441,7 @@ async function sbGet(path) {
   if (!cfg.url || !cfg.key) return null;
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
   try {
-    const r = await fetch(cfg.url + "/rest/v1/" + path, { headers: { apikey: cfg.key, Authorization: "Bearer " + cfg.key }, signal: ctl.signal });
+    const r = await fetch(cfg.url + "/rest/v1/" + path, { headers: { apikey: cfg.key }, signal: ctl.signal });
     return r.ok ? await r.json() : null;
   } catch { return null; } finally { clearTimeout(tm); }
 }
