@@ -283,7 +283,7 @@ function home() {
 function contactSec() {
   return `<section class="sec contact" id="contact" aria-labelledby="ctH">
     <div class="wrap contact-in">
-      <h2 id="ctH" class="rv"><span>${esc(lang === "ar" ? "عز" : "IZZ")}</span><span class="copy" aria-label="©">©</span></h2>
+      <h2 id="ctH" class="rv"><span>${esc(lang === "ar" ? "عز" : "IZZ")}</span><span class="copy" aria-label="©">C</span></h2>
       <p class="rv rv-d1">${esc(t("slogan"))}</p>
       <a class="btn rv rv-d2" href="${waLink(t("waHello"))}" target="_blank" rel="noopener">${ICON_WA}${esc(t("contactCta"))}</a>
     </div>
