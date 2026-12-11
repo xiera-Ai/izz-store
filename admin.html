@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة إدارة عز</title>
+<meta name="claude:search" content="لوحة إدارة متجر عز للملابس: تعديل أسماء المنتجات وأسعارها وصورها ومقاساتها وإخفاؤها، وتغيير رقم واتساب الطلبات.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo/izz-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<style>
+body{background:var(--surface)}
+.adm-h{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.adm-h .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;flex-wrap:wrap}
+.adm-h img{height:36px}
+.adm-h nav{display:flex;gap:8px;flex-wrap:wrap}
+.adm-main{padding:28px 0 80px}
+.status{padding:14px 18px;background:var(--bg);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.status.warn{border-color:var(--brick)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.tools input,.tools select,.f input,.f select,.f textarea{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--bg);color:var(--fg)}
+.tools input{flex:1;min-width:200px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.row-card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;text-align:start;width:100%;transition:transform .2s var(--snap),border-color .2s}
+.row-card:hover{transform:translateY(-2px);border-color:var(--fg)}
+.row-card img{width:64px;height:80px;object-fit:contain;background:var(--surface);border-radius:8px;flex:none}
+.row-card b{display:block;font-size:14px;line-height:1.35}
+.row-card small{color:var(--muted)}
+.row-card .st{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--fg);color:var(--bg);margin-top:4px}
+dialog{border:0;border-radius:18px;padding:0;width:min(760px,94vw);max-height:92vh;background:var(--bg);color:var(--fg)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:24px;display:flex;flex-direction:column;gap:16px}
+.dlg h2{margin:0;font-size:24px}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.f label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.f .wide{grid-column:1/-1}
+.f textarea{min-height:70px;resize:vertical}
+.checks{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.checks label{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.checks input{width:20px;height:20px;min-height:0}
+.imgrow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.imgrow img{width:90px;height:112px;object-fit:contain;background:var(--surface);border-radius:10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.danger{color:var(--accent-text);font-weight:700;min-height:44px;text-decoration:underline}
+.err{color:var(--accent-text);font-weight:500;min-height:22px}
+@media (max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="adm-h"><div class="wrap">
+  <a href="index.html#/" aria-label="المتجر"><img src="logo/izz-ar-sticker.svg" alt="عز" width="47" height="36"></a>
+  <h1 style="margin:0;font-size:20px">لوحة الإدارة</h1>
+  <nav><button class="btn" id="newBtn" type="button">منتج جديد</button><button class="btn ghost" id="exportBtn" type="button">نسخ البيانات</button></nav>
+</div></header>
+<main class="adm-main"><div class="wrap">
+  <div class="status" id="status" role="status">جارٍ الاتصال بقاعدة البيانات…</div>
+  <form class="tools" id="settingsForm" style="background:var(--bg);padding:14px;border-radius:14px;border:1px solid var(--line)">
+    <label for="wa" style="font-weight:700">رقم واتساب الطلبات</label>
+    <input id="wa" inputmode="numeric" pattern="\d{8,15}" placeholder="905xxxxxxxxx" style="max-width:240px" dir="ltr">
+    <button class="btn" type="submit">حفظ الرقم</button><span class="err" id="waMsg" role="status"></span>
+  </form>
+  <div class="tools">
+    <label class="sr" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">بحث</label>
+    <input id="q" type="search" placeholder="ابحث باسم المنتج أو اللون">
+    <label for="cat" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">القسم</label>
+    <select id="cat"><option value="">كل الأقسام</option><option>تيشيرت</option><option>بولو</option><option>هودي</option><option>سويت شيرت</option><option>بنطلون</option><option>جاكيت</option></select>
+    <span id="count" style="color:var(--muted)"></span>
+  </div>
+  <div class="rows" id="rows"></div>
+</div></main>
+
+<dialog id="dlg" aria-labelledby="dlgH">
+  <form class="dlg" id="form" method="dialog">
+    <h2 id="dlgH">تعديل المنتج</h2>
+    <div class="imgrow"><img id="fImg" src="" alt="صورة المنتج"><label class="btn ghost" style="cursor:pointer">رفع صورة جديدة<input type="file" id="fFile" accept="image/*" hidden></label><span class="err" id="upMsg" role="status"></span></div>
+    <div class="f">
+      <label>اسم الموديل بالعربية<input name="g_ar" required maxlength="100"></label>
+      <label>بالإنجليزية<input name="g_en" maxlength="100" dir="ltr"></label>
+      <label>بالتركية<input name="g_tr" maxlength="100" dir="ltr"></label>
+      <label>اللون بالعربية<input name="c_ar" required maxlength="60"></label>
+      <label>بالإنجليزية<input name="c_en" maxlength="60" dir="ltr"></label>
+      <label>بالتركية<input name="c_tr" maxlength="60" dir="ltr"></label>
+      <label class="wide">الوصف بالعربية<textarea name="d_ar" maxlength="300"></textarea></label>
+      <label>الوصف بالإنجليزية<textarea name="d_en" maxlength="300" dir="ltr"></textarea></label>
+      <label>بالتركية<textarea name="d_tr" maxlength="300" dir="ltr"></textarea></label>
+      <label>القسم<select name="type"><option>تيشيرت</option><option>بولو</option><option>هودي</option><option>سويت شيرت</option><option>بنطلون</option><option>جاكيت</option></select></label>
+      <label>رمز الموديل (يجمع الألوان)<input name="group" required pattern="[a-z0-9-]{1,50}" dir="ltr"></label>
+      <label>السعر ₺<input name="price" type="number" min="1" max="100000" required></label>
+      <label>السعر قبل الخصم ₺<input name="old" type="number" min="0" max="100000"></label>
+      <label>الترتيب<input name="order" type="number" min="-999" max="999"></label>
+    </div>
+    <div class="checks"><label><input type="checkbox" name="hidden"> مخفي</label><label><input type="checkbox" name="soldOut"> نفدت الكمية</label><label><input type="checkbox" name="soon"> قريبًا</label>
+      <span style="font-weight:700">مقاسات نفدت:</span><label><input type="checkbox" name="sz" value="S"> S</label><label><input type="checkbox" name="sz" value="M"> M</label><label><input type="checkbox" name="sz" value="L"> L</label><label><input type="checkbox" name="sz" value="XL"> XL</label><label><input type="checkbox" name="sz" value="XXL"> XXL</label></div>
+    <p class="err" id="formMsg" role="status"></p>
+    <div class="actions"><button class="danger" type="button" id="delBtn">حذف المنتج</button><div style="display:flex;gap:10px"><button class="btn ghost" type="button" id="cancelBtn">إلغاء</button><button class="btn" type="submit" id="saveBtn">حفظ التعديلات</button></div></div>
+  </form>
+</dialog>
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
