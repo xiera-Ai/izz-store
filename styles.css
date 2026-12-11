@@ -457,7 +457,7 @@ body.lock{overflow:hidden}
 .qa-steps li::first-letter,.qa-picked>span::first-letter{text-transform:uppercase}
 
 @font-face{font-family:"Sora";src:url(fonts/sora-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-footer .credit{margin:6px 0 0;align-self:stretch;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer .credit{margin:6px 0 0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 footer .xiera{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;color:#0A0F1F;font-family:"Sora",system-ui,sans-serif;font-size:19px;letter-spacing:-.034em;transition:transform .25s var(--snap)}
 footer .xiera b{font-weight:600}
 footer .xiera .xb{stroke:currentColor}
@@ -466,6 +466,5 @@ footer .xiera:hover{transform:translateY(-2px)}
 footer .xiera:hover svg{transform:rotate(90deg)}
 [data-theme=dark] footer .xiera{color:#fff}
 footer .credit .by{display:inline-flex;align-items:center;gap:8px}
-footer .ig{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--fg);font-size:14px;font-weight:500;transition:color .2s,transform .25s var(--snap)}
+footer .ig{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--fg);font-size:14px;font-weight:500;transition:color .2s,transform .25s var(--snap)}
 footer .ig:hover{color:#E1306C;transform:translateY(-2px)}
-@media (max-width:400px){footer .ig span{display:none}}
