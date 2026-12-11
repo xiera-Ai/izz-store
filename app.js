@@ -24,7 +24,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- state ---------- */
 let lang = store.get("lang", null);
 if (!T[lang]) lang = (navigator.language || "ar").slice(0, 2) === "tr" ? "tr" : (navigator.language || "").startsWith("en") ? "en" : "ar";
-let theme = store.get("theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+let theme = store.get("theme", "light");
 let list = store.get("list", []);
 let products = BASE.map(p => ({ ...p }));
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -233,11 +233,21 @@ const waLink = text => `https://wa.me/${WA}${text ? "?text=" + encodeURIComponen
 /* ---------- views ---------- */
 function home() {
   const pick = (ids, fb) => { const r = ids.map(byId).filter(p => p && !p.hidden && !p.deleted); return r.length >= 3 ? r.slice(0, 4) : visible().filter(fb).slice(0, 4); };
-  const scenes = [
+  let scenes = [
     { k: "h", items: pick([421, 423, 430, 422], p => p.type === "هودي"), href: "#/c/hoodies" },
     { k: "t", items: pick([102, 221, 104, 127], p => p.group === OFFER4), href: "#/c/offers" },
     { k: "s", items: pick([401, 402, 403, 405], p => p.type === "سويت شيرت"), href: "#/c/sweatshirts" }
   ];
+  const st = (k, key) => {
+    if (k === "t") return t(k + key);
+    const type = k === "h" ? "هودي" : "سويت شيرت", items = visible().filter(p => p.type === type && !p.soon);
+    if (!items.length) return t(k + key).replace(/\{\w+\}/g, "");
+    const low = items.reduce((m, p) => p.price < m.price ? p : m), pct = Math.max(...items.map(offPct));
+    const sale = low.old && low.old > low.price;
+    const raw = sale ? t(k + key) : (T[lang][k + key + "N"] ?? T.ar[k + key + "N"] ?? t(k + key));
+    const pctS = lang === "ar" ? N(pct) + "٪" : lang === "tr" ? "%" + pct : pct + "%";
+    return raw.replace("{p}", fmt(low.price)).replace("{o}", sale ? fmt(low.old) : "").replace("{pct}", pctS);
+  };
   const groups = groupsOf(visible());
   groups.sort((a, b) => (b[0].group === OFFER4) - (a[0].group === OFFER4));
   const band = t("band").concat(t("band")).map(s => `<span>${esc(s)}</span>`).join("");
@@ -247,8 +257,8 @@ function home() {
       <div class="hc-stack" aria-live="polite">
         ${scenes.map((s, i) => `<div class="hero-copy hc${i === 0 ? " on" : ""}" data-i="${i}" ${i ? 'aria-hidden="true"' : ""}>
           <span class="chip">${esc(t(s.k + "Chip"))}</span>
-          ${i === 0 ? `<h1 id="h1">` : `<p class="h1" role="heading" aria-level="2">`}<span class="big">${esc(t(s.k + "Big"))}</span><span class="sm">${esc(t(s.k + "Sm"))}</span>${i === 0 ? "</h1>" : "</p>"}
-          <p>${esc(t(s.k + "P"))}</p>
+          ${i === 0 ? `<h1 id="h1">` : `<p class="h1" role="heading" aria-level="2">`}<span class="big">${esc(t(s.k + "Big"))}</span><span class="sm">${esc(st(s.k, "Sm"))}</span>${i === 0 ? "</h1>" : "</p>"}
+          <p>${esc(st(s.k, "P"))}</p>
           <div class="hero-ctas"><a class="btn" href="${s.href}" ${i ? 'tabindex="-1"' : ""}>${esc(t(s.k + "Cta"))}</a><a class="link" href="#collection" ${i ? 'tabindex="-1"' : ""}>${esc(t("heroCta2"))}</a></div>
         </div>`).join("")}
         <div class="hero-ctrl"><div class="dots">${scenes.map((s, i) => `<button type="button" class="dot" data-go="${i}" aria-label="${esc(t(s.k + "Big"))}" aria-pressed="${i === 0}"><i></i></button>`).join("")}</div>
@@ -257,7 +267,7 @@ function home() {
       <div class="hero-stage" aria-hidden="true">
         <div class="hero-slab"></div><div class="slab-shade"><div class="hero-slab ink"></div></div>
         ${scenes.map((s, i) => `<div class="set${i === 0 ? " on" : ""}" data-i="${i}">${s.items.map((p, j) => `<div class="tee t${j + 1}"><img src="${esc(p.img)}" alt=""></div>`).join("")}
-          <div class="stamp"><div><b class="num">${esc(t(s.k + "Stamp"))}</b><span>${esc(t(s.k + "StampSub"))}</span></div></div></div>`).join("")}
+          <div class="stamp"><div><b class="num">${esc(st(s.k, "Stamp"))}</b><span>${esc(st(s.k, "StampSub"))}</span></div></div></div>`).join("")}
       </div>
     </div>
   </section>

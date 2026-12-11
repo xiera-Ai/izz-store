@@ -345,7 +345,7 @@ footer nav a{min-height:44px;display:inline-flex;align-items:center}
 }
 @media (max-width:560px){
   :root{--wrap:min(1280px,100% - 32px);--hh:64px}
-  .hdr-start .lang,.hdr-end .theme-btn{display:none}
+  .hdr-start .lang{display:none}
   .drawer .mobile-only{display:flex}
   .tiles{grid-template-columns:minmax(0,1fr)}
   .tile{min-height:200px}
