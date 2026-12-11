@@ -247,7 +247,7 @@ main{min-height:calc(100vh - var(--hh))}
 .contact-card small{opacity:.75}
 .contact-card b{font-size:20px}
 
-footer{padding:40px 0;border-top:1px solid var(--line)}
+footer{padding:40px 0 10px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:14px;color:var(--muted)}
 footer img{height:34px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap}
@@ -457,8 +457,8 @@ body.lock{overflow:hidden}
 .qa-steps li::first-letter,.qa-picked>span::first-letter{text-transform:uppercase}
 
 @font-face{font-family:"Sora";src:url(fonts/sora-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-footer .credit{margin:6px 0 0;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-footer .xiera{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 6px;color:#0A0F1F;font-family:"Sora",system-ui,sans-serif;font-size:19px;letter-spacing:-.034em;transition:transform .25s var(--snap)}
+footer .credit{margin:2px 0 0;align-self:stretch;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+footer .xiera{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 6px;color:#0A0F1F;font-family:"Sora",system-ui,sans-serif;font-size:15px;letter-spacing:-.034em;transition:transform .25s var(--snap)}
 footer .xiera b{font-weight:600}
 footer .xiera .xb{stroke:currentColor}
 footer .xiera svg{transition:transform .5s var(--snap)}
@@ -466,5 +466,5 @@ footer .xiera:hover{transform:translateY(-2px)}
 footer .xiera:hover svg{transform:rotate(90deg)}
 [data-theme=dark] footer .xiera{color:#fff}
 footer .credit .by{display:inline-flex;align-items:center;gap:8px}
-footer .ig{align-self:flex-end;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--fg);font-size:14px;font-weight:500;transition:color .2s,transform .25s var(--snap)}
+footer .ig{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--fg);font-size:13px;font-weight:500;transition:color .2s,transform .25s var(--snap)}
 footer .ig:hover{color:#E1306C;transform:translateY(-2px)}
