@@ -52,8 +52,8 @@ function calc(lines) {
     const target = p.group === OFFER4 ? four : ["تيشيرت", "بولو"].includes(p.type) ? summer : null;
     if (target) for (let i = 0; i < qty; i++) target.push(p.price);
   }
-  const bundle = (prices, n) => { prices.sort((a, b) => b - a); let d = 0; for (let i = 0; i + n <= prices.length; i += n) { const s = prices.slice(i, i + n).reduce((a, b) => a + b, 0) - 1000; if (s > 0) d += s; } return d; };
-  const discount = bundle(summer, 3) + bundle(four, 4);
+  const bundle = (prices, n, price) => { prices.sort((a, b) => b - a); let d = 0; for (let i = 0; i + n <= prices.length; i += n) { const s = prices.slice(i, i + n).reduce((a, b) => a + b, 0) - price; if (s > 0) d += s; } return d; };
+  const discount = bundle(summer, 3, 1000) + bundle(four, 4, 999);
   return { subtotal, discount, total: subtotal - discount };
 }
 
@@ -81,10 +81,10 @@ function buildNav() {
   const cur = location.hash.split("/")[2];
   $("#drawerNav").innerHTML = `<ul>
     <li><a href="#/" style="transition-delay:.05s">${esc(t("home"))}</a></li>
-    ${CATS.map((c, i) => `<li><a href="#/c/${c.slug}" ${cur === c.slug ? 'aria-current="page"' : ""} style="transition-delay:${.08 + i * .045}s">${esc(t(c.slug))}${c.slug === "offers" ? `<span class="tag">١٠٠٠ ₺</span>` : `<small class="num">${N(counts[c.slug])}</small>`}</a></li>`).join("")}
+    ${CATS.map((c, i) => `<li><a href="#/c/${c.slug}" ${cur === c.slug ? 'aria-current="page"' : ""} style="transition-delay:${.08 + i * .045}s">${esc(t(c.slug))}${c.slug === "offers" ? `<span class="tag">٤ بـ ٩٩٩ ₺</span>` : `<small class="num">${N(counts[c.slug])}</small>`}</a></li>`).join("")}
     <li><a href="#/contact" style="transition-delay:.42s">${esc(t("contact"))}</a></li></ul>
     <details class="d-how"><summary>${esc(t("stepsH"))}</summary><ol>${[1, 2, 3].map(n => `<li><b class="num">${lang === "ar" ? ["١", "٢", "٣"][n - 1] : n}</b><div><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div></li>`).join("")}</ol></details>`;
-  if (lang !== "ar") $("#drawerNav .tag") && ($("#drawerNav .tag").textContent = "1000 ₺");
+  if (lang !== "ar") $("#drawerNav .tag") && ($("#drawerNav .tag").textContent = lang === "tr" ? "4 = 999 ₺" : "4 for 999 ₺");
 }
 const drawer = $("#drawer"), scrim = $("#scrim"), burger = $("#burger");
 function setDrawer(open) {
@@ -141,7 +141,7 @@ function card(group, i = 0, sel) {
   const p = sel || group.find(x => !x.soldOut && !x.soon) || group[0], pct = offPct(p);
   const sws = group.slice(0, 6).map(v => `<button class="sw" type="button" data-sw="${esc(v.id)}" aria-label="${esc(L(v.c))}" aria-pressed="${v === p}"><img src="${esc(v.img)}" alt="" loading="lazy"></button>`).join("");
   const more = "";
-  const flag = p.group === OFFER4 ? `<span class="flag">${lang === "ar" ? "٤ بـ ١٠٠٠" : "4 × 1000"}</span>` : p.soon ? `<span class="flag">${esc(t("soon"))}</span>` : "";
+  const flag = p.group === OFFER4 ? `<span class="flag">${lang === "ar" ? "٤ بـ ٩٩٩ ₺" : lang === "tr" ? "4 = 999 ₺" : "4 for 999 ₺"}</span>` : p.soon ? `<span class="flag">${esc(t("soon"))}</span>` : "";
   return `<article class="card rv rv-d${i % 4}" data-group="${esc(p.group)}">
     <div class="card-media">${pct && !flag ? `<span class="off num">−${N(pct)}%</span>` : ""}${flag}<img src="${esc(p.img)}" alt="${esc(L(p.g) + " — " + L(p.c))}" loading="lazy"></div>
     <div class="card-body"><h3 class="card-title">${esc(L(p.g))}</h3>${priceHTML(p)}
