@@ -82,7 +82,8 @@ function buildNav() {
   $("#drawerNav").innerHTML = `<ul>
     <li><a href="#/" style="transition-delay:.05s">${esc(t("home"))}</a></li>
     ${CATS.map((c, i) => `<li><a href="#/c/${c.slug}" ${cur === c.slug ? 'aria-current="page"' : ""} style="transition-delay:${.08 + i * .045}s">${esc(t(c.slug))}${c.slug === "offers" ? `<span class="tag">١٠٠٠ ₺</span>` : `<small class="num">${N(counts[c.slug])}</small>`}</a></li>`).join("")}
-    <li><a href="#/contact" style="transition-delay:.42s">${esc(t("contact"))}</a></li></ul>`;
+    <li><a href="#/contact" style="transition-delay:.42s">${esc(t("contact"))}</a></li></ul>
+    <details class="d-how"><summary>${esc(t("stepsH"))}</summary><ol>${[1, 2, 3].map(n => `<li><b class="num">${lang === "ar" ? ["١", "٢", "٣"][n - 1] : n}</b><div><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div></li>`).join("")}</ol></details>`;
   if (lang !== "ar") $("#drawerNav .tag") && ($("#drawerNav .tag").textContent = "1000 ₺");
 }
 const drawer = $("#drawer"), scrim = $("#scrim"), burger = $("#burger");
@@ -373,7 +374,7 @@ function orderText(lines, c) {
 }
 function wireList() {
   document.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { list.splice(+b.dataset.rm, 1); store.set("list", list); updateBadge(); render(); }));
-  document.querySelectorAll("[data-lq]").forEach(b => b.addEventListener("click", () => { const l = list[+b.dataset.lq]; l.qty = Math.max(1, Math.min(20, l.qty + +b.dataset.d)); store.set("list", list); updateBadge(); render(); }));
+  document.querySelectorAll("[data-lq]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.lq, l = list[i], d = +b.dataset.d; if (d < 0 && l.qty <= 1) list.splice(i, 1); else l.qty = Math.max(1, Math.min(20, l.qty + d)); store.set("list", list); updateBadge(); render(); }));
   $("#copyOrder")?.addEventListener("click", async () => { const lines = list.map(l => ({ ...l, p: byId(l.id) })).filter(l => l.p); try { await navigator.clipboard.writeText(orderText(lines, calc(lines))); toast(esc(t("copied"))); } catch {} });
 }
 function notFound() { return `<section class="cat-hero"><div class="wrap"><h1>404</h1><p>${esc(t("notFound"))}</p><p style="margin-top:20px"><a class="btn" href="#/">${esc(t("backHome"))}</a></p></div></section>`; }
