@@ -268,7 +268,7 @@ function home() {
       <div class="hero-stage" aria-hidden="true">
         <div class="hero-slab"></div><div class="slab-shade"><div class="hero-slab ink"></div></div>
         ${scenes.map((s, i) => `<div class="set${i === 0 ? " on" : ""}" data-i="${i}">${s.items.map((p, j) => `<div class="tee t${j + 1}"><img src="${esc(p.img)}" alt=""></div>`).join("")}
-          <div class="stamp"><div><b class="num">${esc(st(s.k, "Stamp"))}</b><span>${esc(st(s.k, "StampSub"))}</span></div></div></div>`).join("")}
+          ${s.k === "t" ? `<div class="deal"><div class="deal-q"><b class="num">${lang === "ar" ? "٤" : "4"}</b><span>${esc(t("dealItems"))}</span></div><div class="deal-p"><small>${esc(t("dealFor"))}</small><b class="num">${lang === "ar" ? "٩٩٩" : "999"}</b><i>₺</i></div></div>` : `<div class="stamp"><div><b class="num">${esc(st(s.k, "Stamp"))}</b><span>${esc(st(s.k, "StampSub"))}</span></div></div>`}</div>`).join("")}
       </div>
     </div>
   </section>

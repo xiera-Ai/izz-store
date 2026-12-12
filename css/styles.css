@@ -480,3 +480,21 @@ footer .ig:hover{color:#E1306C;transform:translateY(-2px)}
 .d-how li b{flex:none;width:30px;height:30px;display:grid;place-items:center;background:#fff;color:var(--brick);font-weight:700;clip-path:polygon(6% 0,100% 8%,94% 100%,0 92%)}
 .d-how h3{margin:0 0 2px;font-size:15px}
 .d-how p{margin:0;font-size:14px;line-height:1.55;opacity:.9}
+
+/* the 4 T-shirts for 999 deal, set on the picture */
+.deal{position:absolute;z-index:3;top:50%;left:50%;width:min(64%,360px);transform:translate(-50%,-50%) rotate(-5deg);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 18px 24px rgba(0,0,0,.32))}
+.deal-q{display:flex;align-items:center;gap:.35em;padding:.18em .55em .22em .3em;background:#141414;color:#fff;font-size:clamp(26px,3.6vw,46px);font-weight:700;line-height:1;clip-path:polygon(2% 6%,100% 0,97% 100%,0 92%)}
+.deal-q b{display:grid;place-items:center;width:1.45em;height:1.45em;background:var(--brick);color:#fff;font-size:1.25em;clip-path:polygon(8% 0,100% 6%,92% 100%,0 94%)}
+.deal-p{display:flex;align-items:baseline;gap:.12em;margin-top:-.12em;margin-inline-start:22%;padding:.08em .6em .16em;background:#fff;color:var(--brick);font-weight:700;line-height:1;transform:rotate(7deg);clip-path:polygon(4% 0,100% 8%,96% 100%,0 92%)}
+.deal-p small{font-size:clamp(16px,1.8vw,24px);color:#141414;font-weight:700}
+.deal-p b{font-size:clamp(54px,7.4vw,104px);letter-spacing:-.02em}
+.deal-p i{font-style:normal;font-size:clamp(28px,3.6vw,50px)}
+.set.on .deal-q{animation:dealIn .6s var(--snap) .55s both}
+.set.on .deal-p{animation:dealSlap .55s var(--snap) .85s both}
+.set.on .deal{animation:dealFloat 4.2s ease-in-out 1.6s infinite}
+.set.out .deal{animation:stampOut .35s var(--ease) forwards}
+.hero.paused .set.on .deal{animation-play-state:paused}
+@keyframes dealIn{from{opacity:0;transform:translateX(calc(var(--dir,1) * 60px)) skewX(-8deg)}}
+@keyframes dealSlap{from{opacity:0;transform:rotate(-14deg) scale(2)}}
+@keyframes dealFloat{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,calc(-50% - 8px)) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.set.on .deal,.set.on .deal-q,.set.on .deal-p{animation:none}}
