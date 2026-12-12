@@ -498,3 +498,20 @@ footer .ig:hover{color:#E1306C;transform:translateY(-2px)}
 @keyframes dealSlap{from{opacity:0;transform:rotate(-14deg) scale(2)}}
 @keyframes dealFloat{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,calc(-50% - 8px)) rotate(-3deg)}}
 @media (prefers-reduced-motion:reduce){.set.on .deal,.set.on .deal-q,.set.on .deal-p{animation:none}}
+
+/* contact, opens inside the side menu */
+.d-contact{opacity:0;transform:translateX(calc(var(--dir,1)*40px));transition:opacity .4s var(--ease),transform .5s var(--ease);border-bottom:1px solid rgba(255,255,255,.18)}
+.drawer.open .d-contact{opacity:1;transform:none}
+.d-contact summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;font-size:clamp(24px,5.4vw,32px);font-weight:700;line-height:1.2}
+.d-contact summary::-webkit-details-marker{display:none}
+.d-contact summary::after{content:"";width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);transition:transform .3s var(--ease);margin-top:-6px}
+.d-contact[open] summary::after{transform:rotate(-135deg);margin-top:6px}
+.drawer nav .d-link{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 10px;padding:10px 14px;min-height:56px;font-size:16px;font-weight:500;border:1.5px solid rgba(255,255,255,.35);border-radius:14px;opacity:1;transform:none;transition:background-color .2s,border-color .2s}
+.drawer nav .d-link:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.d-link svg{flex:none;width:24px;height:24px}
+.d-link span{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.d-link small{font-size:12px;opacity:.8}
+.d-link b{font-size:17px;font-weight:700;unicode-bidi:isolate}
+.d-contact[open] .d-link{animation:dLink .35s var(--ease) both}
+.d-contact[open] .d-link + .d-link{animation-delay:.06s}
+@keyframes dLink{from{opacity:0;transform:translateY(-8px)}}

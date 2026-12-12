@@ -76,13 +76,20 @@ function applyTheme() {
   $('meta[name="theme-color"]').content = theme === "dark" ? "#111111" : "#FFFFFF";
   $("#themeBtn").setAttribute("aria-label", t(theme === "dark" ? "themeLight" : "themeDark"));
 }
+function waPretty() {
+  const d = String(WA);
+  return d.startsWith("90") && d.length === 12 ? `+90 ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8, 10)} ${d.slice(10)}` : "+" + d;
+}
 function buildNav() {
   const counts = Object.fromEntries(CATS.map(c => [c.slug, visible().filter(p => inCat(p, c.slug)).length]));
   const cur = location.hash.split("/")[2];
   $("#drawerNav").innerHTML = `<ul>
     <li><a href="#/" style="transition-delay:.05s">${esc(t("home"))}</a></li>
     ${CATS.map((c, i) => `<li><a href="#/c/${c.slug}" ${cur === c.slug ? 'aria-current="page"' : ""} style="transition-delay:${.08 + i * .045}s">${esc(t(c.slug))}${c.slug === "offers" ? `<span class="tag">٤ بـ ٩٩٩ ₺</span>` : `<small class="num">${N(counts[c.slug])}</small>`}</a></li>`).join("")}
-    <li><a href="#/contact" style="transition-delay:.42s">${esc(t("contact"))}</a></li></ul>
+    <li><details class="d-contact" style="transition-delay:.42s"><summary>${esc(t("contact"))}</summary>
+      <a class="d-link" href="https://www.instagram.com/izzstore.tr/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span><small>Instagram</small><b dir="ltr">@izzstore.tr</b></span></a>
+      <a class="d-link" href="${waLink(t("waHello"))}" target="_blank" rel="noopener">${ICON_WA}<span><small>WhatsApp</small><b dir="ltr">${esc(waPretty())}</b></span></a>
+    </details></li></ul>
     <details class="d-how"><summary>${esc(t("stepsH"))}</summary><ol>${[1, 2, 3].map(n => `<li><b class="num">${lang === "ar" ? ["١", "٢", "٣"][n - 1] : n}</b><div><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div></li>`).join("")}</ol></details>`;
   if (lang !== "ar") $("#drawerNav .tag") && ($("#drawerNav .tag").textContent = lang === "tr" ? "4 = 999 ₺" : "4 for 999 ₺");
 }
