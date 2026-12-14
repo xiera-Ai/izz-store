@@ -515,3 +515,16 @@ footer .ig:hover{color:#E1306C;transform:translateY(-2px)}
 .d-contact[open] .d-link{animation:dLink .35s var(--ease) both}
 .d-contact[open] .d-link + .d-link{animation-delay:.06s}
 @keyframes dLink{from{opacity:0;transform:translateY(-8px)}}
+
+/* ---------- checkout details ---------- */
+.cust{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.cust h2{margin:0;font-size:18px}
+.cust label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.cust input,.cust textarea{min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);width:100%;text-align:left}
+.cust textarea{resize:vertical;min-height:84px}
+.cust input:focus-visible,.cust textarea:focus-visible{outline:2px solid var(--brick);outline-offset:1px;border-color:var(--brick)}
+.cust [aria-invalid="true"]{border-color:var(--brick)}
+.cust-err{margin:0;min-height:20px;color:var(--accent-text);font-weight:700;font-size:14px}
+.cust .btn[disabled]{opacity:.6}
+.thanks-code{font-size:20px;margin:10px 0 0}
+.thanks-code b{color:var(--brick);letter-spacing:.04em}

@@ -49,6 +49,29 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .login-card label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
 .login-card input{min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;background:var(--bg);color:var(--fg)}
 .login-card .btn{justify-content:center}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{min-height:46px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs .badge{background:var(--brick);color:#fff;border-radius:999px;font-size:12px;min-width:22px;height:22px;padding:0 7px;display:inline-grid;place-items:center}
+.orders{display:flex;flex-direction:column;gap:14px}
+.order{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+.order.is-new{border-color:var(--brick);border-width:2px}
+.order h3{margin:0 0 6px;font-size:17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.order .code{font-family:ui-monospace,monospace;letter-spacing:.03em}
+.order .when{color:var(--muted);font-size:13px;font-weight:500}
+.order dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
+.order dt{color:var(--muted)}
+.order dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.order .contact-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.order .contact-links a{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.order .items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.order .items li{display:flex;gap:10px;align-items:center;font-size:14px}
+.order .items img{width:44px;height:54px;object-fit:contain;background:var(--surface);border-radius:6px;flex:none}
+.order .sum{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-weight:700}
+.order .ctl{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.order select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--bg);color:var(--fg)}
+.st-new{background:var(--brick)!important;color:#fff!important}
+@media (max-width:760px){.order{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.f{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -71,6 +94,22 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   </section>
   <div id="panel" hidden>
   <div class="status" id="status" role="status">جارٍ الاتصال بقاعدة البيانات…</div>
+  <div class="tabs" role="tablist" aria-label="أقسام اللوحة">
+    <button type="button" role="tab" id="tabOrd" aria-controls="ordView" aria-selected="true">الطلبات <span class="badge" id="newCount" hidden>0</span></button>
+    <button type="button" role="tab" id="tabProd" aria-controls="prodView" aria-selected="false">المنتجات</button>
+  </div>
+  <section id="ordView" role="tabpanel" aria-labelledby="tabOrd">
+    <div class="tools">
+      <label for="oq" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">بحث في الطلبات</label>
+      <input id="oq" type="search" placeholder="ابحث برقم الطلب أو الاسم أو التليفون أو المدينة" dir="auto">
+      <label for="ost" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">الحالة</label>
+      <select id="ost"><option value="">كل الحالات</option><option value="new">جديد</option><option value="confirmed">تم التأكيد</option><option value="shipped">تم الشحن</option><option value="done">تم التسليم</option><option value="cancelled">ملغي</option></select>
+      <span id="ocount" style="color:var(--muted)"></span>
+      <button class="btn ghost" id="orefresh" type="button">تحديث</button>
+    </div>
+    <div class="orders" id="orders"></div>
+  </section>
+  <section id="prodView" role="tabpanel" aria-labelledby="tabProd" hidden>
   <div id="importBox" class="status warn" hidden><p style="margin:0 0 10px">قاعدة البيانات فارغة. انقل المنتجات الحالية إليها مرة واحدة فقط، ثم تتم كل التعديلات من هنا.</p><button class="btn" id="importBtn" type="button">نقل المنتجات الحالية إلى قاعدة البيانات</button></div>
   <form class="tools" id="settingsForm" style="background:var(--bg);padding:14px;border-radius:14px;border:1px solid var(--line)">
     <label for="wa" style="font-weight:700">رقم واتساب الطلبات</label>
@@ -86,6 +125,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <button class="btn" id="newBtn" type="button">منتج جديد</button>
   </div>
   <div class="rows" id="rows"></div>
+  </section>
   </div>
 </div></main>
 

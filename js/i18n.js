@@ -24,6 +24,7 @@ window.IZZ_T = {
     save: "وفّر", sizeNeeded: "اختر مقاسًا متوفرًا أولًا.", perk1: "الدفع بعد تأكيد الطلب على واتساب", perk2: "العروض تُحسب تلقائيًا في قائمتك", perk3: "المقاسات المشطوبة غير متوفرة",
     aiNote: "الصور الإضافية توضيحية مولّدة بالذكاء الاصطناعي، وقد تختلف التفاصيل الفعلية.", more: "من القسم نفسه", photo: "صورة", zoom: "تكبير الصورة",
     listH: "قائمتي", listEmpty: "قائمتك فارغة. أضف قطعًا من التشكيلة.", browse: "تصفّح التشكيلة", remove: "إزالة", subtotal: "المجموع", discount: "خصم العروض", total: "الإجمالي", deliveryNote: "رسوم التوصيل غير مشمولة. نؤكّد المقاس والتوفر معك قبل الدفع.", sendWa: "أرسل الطلب عبر واتساب", copy: "انسخ الطلب", copied: "نُسخ الطلب",
+    custH: "بيانات التوصيل", latinHint: "اكتب البيانات بالحروف اللاتينية (تركي أو إنجليزي).", fName: "الاسم", fCity: "المدينة / المنطقة", fAddr: "العنوان بالتفصيل", fPhone: "رقم التليفون", latinOnly: "اكتب هذه الخانة بالحروف اللاتينية فقط.", needName: "اكتب اسمك.", needCity: "اكتب المدينة والمنطقة.", needAddr: "اكتب العنوان بالتفصيل.", badPhone: "اكتب رقم تليفون صحيحًا، مثل ‎+90 5xx xxx xx xx.", orderNo: "رقم الطلب", thanksH: "وصلنا طلبك", thanksP: "أكمل الإرسال في واتساب، وسنتواصل معك لتأكيد المقاس والتوصيل.",
     waHello: "مرحبًا عز، أريد طلب القطع التالية:", waTotal: "الإجمالي بعد العروض", notFound: "الصفحة غير موجودة.", backHome: "العودة إلى الرئيسية", newBadge: "جديد"
   },
   en: {
@@ -51,6 +52,7 @@ window.IZZ_T = {
     save: "Save", sizeNeeded: "Choose an available size first.", perk1: "Pay after we confirm on WhatsApp", perk2: "Offers apply automatically in your list", perk3: "Crossed-out sizes are unavailable",
     aiNote: "Extra views are AI-generated illustrations; actual details may vary.", more: "More from this section", photo: "Photo", zoom: "Zoom photo",
     listH: "My list", listEmpty: "Your list is empty. Add pieces from the collection.", browse: "Browse the collection", remove: "Remove", subtotal: "Subtotal", discount: "Offer discount", total: "Total", deliveryNote: "Delivery is not included. We confirm size and stock with you before payment.", sendWa: "Send the order on WhatsApp", copy: "Copy the order", copied: "Order copied",
+    custH: "Delivery details", latinHint: "Please write in Latin letters (Turkish or English).", fName: "Name", fCity: "City / District", fAddr: "Full address", fPhone: "Phone number", latinOnly: "Use Latin letters only in this field.", needName: "Enter your name.", needCity: "Enter your city and district.", needAddr: "Enter your full address.", badPhone: "Enter a valid phone number, e.g. +90 5xx xxx xx xx.", orderNo: "Order no.", thanksH: "We got your order", thanksP: "Finish sending it on WhatsApp and we will contact you to confirm size and delivery.",
     waHello: "Hello IZZ, I would like to order:", waTotal: "Total after offers", notFound: "Page not found.", backHome: "Back to home", newBadge: "New"
   },
   tr: {
@@ -78,6 +80,7 @@ window.IZZ_T = {
     save: "Kazanç", sizeNeeded: "Önce mevcut bir beden seçin.", perk1: "WhatsApp'ta onaydan sonra ödeme", perk2: "Kampanyalar listende otomatik uygulanır", perk3: "Üzeri çizili bedenler mevcut değil",
     aiNote: "Ek görseller yapay zekâ ile hazırlanmıştır; gerçek detaylar farklı olabilir.", more: "Bu bölümden daha fazlası", photo: "Görsel", zoom: "Görseli büyüt",
     listH: "Listem", listEmpty: "Listen boş. Koleksiyondan ürün ekle.", browse: "Koleksiyona göz at", remove: "Çıkar", subtotal: "Ara toplam", discount: "Kampanya indirimi", total: "Toplam", deliveryNote: "Teslimat ücreti dahil değildir. Ödemeden önce beden ve stoğu seninle onaylarız.", sendWa: "Siparişi WhatsApp'tan gönder", copy: "Siparişi kopyala", copied: "Sipariş kopyalandı",
+    custH: "Teslimat bilgileri", latinHint: "Lütfen Latin harfleriyle yaz (Türkçe veya İngilizce).", fName: "Ad Soyad", fCity: "İl / İlçe", fAddr: "Açık adres", fPhone: "Telefon numarası", latinOnly: "Bu alana yalnızca Latin harfleri yaz.", needName: "Adını yaz.", needCity: "İl ve ilçeni yaz.", needAddr: "Açık adresini yaz.", badPhone: "Geçerli bir telefon numarası yaz, örn. +90 5xx xxx xx xx.", orderNo: "Sipariş no", thanksH: "Siparişin bize ulaştı", thanksP: "WhatsApp'ta göndermeyi tamamla, beden ve teslimatı onaylamak için seninle iletişime geçeceğiz.",
     waHello: "Merhaba IZZ, şu ürünleri sipariş etmek istiyorum:", waTotal: "Kampanyalar sonrası toplam", notFound: "Sayfa bulunamadı.", backHome: "Ana sayfaya dön", newBadge: "Yeni"
   }
 };

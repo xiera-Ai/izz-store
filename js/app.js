@@ -373,16 +373,76 @@ function listView() {
     ${c.discount ? `<div class="row disc"><span>${esc(t("discount"))}</span><span class="num">−${fmt(c.discount)}</span></div>` : ""}
     <div class="row total"><span>${esc(t("total"))}</span><span class="num">${fmt(c.total)}</span></div>
     <p class="note">${esc(t("deliveryNote"))}</p>
-    <a class="btn" id="sendWa" href="${waLink(orderText(lines, c))}" target="_blank" rel="noopener">${ICON_WA}${esc(t("sendWa"))}</a>
+    <form class="cust" id="custForm" novalidate>
+      <h2>${esc(t("custH"))}</h2>
+      <p class="note">${esc(t("latinHint"))}</p>
+      <label>${esc(t("fName"))}<input name="name" autocomplete="name" maxlength="80" dir="ltr" lang="tr" placeholder="Ahmet Yilmaz" value="${esc(cust.name || "")}"></label>
+      <label>${esc(t("fCity"))}<input name="city" autocomplete="address-level2" maxlength="80" dir="ltr" lang="tr" placeholder="Istanbul / Fatih" value="${esc(cust.city || "")}"></label>
+      <label>${esc(t("fAddr"))}<textarea name="address" autocomplete="street-address" maxlength="300" dir="ltr" lang="tr" rows="3" placeholder="Mahalle, Sokak, No, Daire">${esc(cust.address || "")}</textarea></label>
+      <label>${esc(t("fPhone"))}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="+90 5xx xxx xx xx" value="${esc(cust.phone || "")}"></label>
+      <p class="cust-err" id="custMsg" role="alert"></p>
+      <button class="btn" id="sendWa" type="submit">${ICON_WA}${esc(t("sendWa"))}</button>
+    </form>
     <button class="link" type="button" id="copyOrder" style="min-height:44px">${esc(t("copy"))}</button></aside></div></section>`;
 }
-function orderText(lines, c) {
-  return [t("waHello"), ...lines.map(l => `• ${L(l.p.g)} — ${L(l.p.c)} | ${t("size")}: ${l.size} | ×${l.qty} | ${l.p.price * l.qty} ₺`), "", `${t("waTotal")}: ${c.total} ₺`].join("\n");
+let cust = store.get("cust", {});
+const LATIN_NAME = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ .'-]+$/;
+const LATIN_CITY = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ0-9 .,'\/-]+$/;
+const LATIN_ADDR = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ0-9 .,:;'\/#()\n-]+$/;
+const PHONE = /^\+?[0-9 ()-]{10,20}$/;
+function orderText(lines, c, who, code) {
+  const head = code ? [t("waHello"), `${t("orderNo")}: ${code}`] : [t("waHello")];
+  const info = who ? ["", `${t("fName")}: ${who.name}`, `${t("fCity")}: ${who.city}`, `${t("fAddr")}: ${who.address}`, `${t("fPhone")}: ${who.phone}`] : [];
+  return [...head, ...lines.map(l => `• ${L(l.p.g)} — ${L(l.p.c)} | ${t("size")}: ${l.size} | ×${l.qty} | ${l.p.price * l.qty} ₺`), "", `${t("waTotal")}: ${c.total} ₺`, ...info].join("\n");
+}
+function newCode() {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = new Uint8Array(6);
+  crypto.getRandomValues(b);
+  return "IZZ-" + [...b].map(x => A[x % A.length]).join("");
+}
+function saveOrder(row) {
+  const cfg = window.IZZ_SB || {};
+  if (!cfg.url || !cfg.key) return Promise.resolve(false);
+  return fetch(cfg.url + "/rest/v1/orders", {
+    method: "POST", keepalive: true,
+    headers: { apikey: cfg.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(row)
+  }).then(r => r.ok).catch(() => false);
+}
+function thanksView(code) {
+  return `<section class="list-page"><div class="wrap" style="display:block"><h1>${esc(t("thanksH"))}</h1>
+    <p class="thanks-code">${esc(t("orderNo"))}: <b dir="ltr">${esc(code)}</b></p>
+    <p class="empty" style="padding:12px 0 28px">${esc(t("thanksP"))}</p><a class="btn" href="#/">${esc(t("browse"))}</a></div></section>`;
 }
 function wireList() {
   document.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { list.splice(+b.dataset.rm, 1); store.set("list", list); updateBadge(); render(); }));
   document.querySelectorAll("[data-lq]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.lq, l = list[i], d = +b.dataset.d; if (d < 0 && l.qty <= 1) list.splice(i, 1); else l.qty = Math.max(1, Math.min(20, l.qty + d)); store.set("list", list); updateBadge(); render(); }));
   $("#copyOrder")?.addEventListener("click", async () => { const lines = list.map(l => ({ ...l, p: byId(l.id) })).filter(l => l.p); try { await navigator.clipboard.writeText(orderText(lines, calc(lines))); toast(esc(t("copied"))); } catch {} });
+  const form = $("#custForm"); if (!form) return;
+  const clean = v => v.replace(/\s+/g, " ").trim(), F = n => form.elements.namedItem(n);
+  form.querySelectorAll("input,textarea").forEach(el => el.addEventListener("input", () => { el.removeAttribute("aria-invalid"); $("#custMsg").textContent = ""; }));
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const who = { name: clean(F("name").value), city: clean(F("city").value), address: F("address").value.replace(/[ \t]+/g, " ").trim(), phone: clean(F("phone").value) };
+    const bad = [];
+    if (who.name.length < 2 || !LATIN_NAME.test(who.name)) bad.push(["name", who.name.length < 2 ? "needName" : "latinOnly"]);
+    if (who.city.length < 2 || !LATIN_CITY.test(who.city)) bad.push(["city", who.city.length < 2 ? "needCity" : "latinOnly"]);
+    if (who.address.length < 5 || !LATIN_ADDR.test(who.address)) bad.push(["address", who.address.length < 5 ? "needAddr" : "latinOnly"]);
+    if (!PHONE.test(who.phone)) bad.push(["phone", "badPhone"]);
+    form.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
+    if (bad.length) { bad.forEach(([n]) => F(n).setAttribute("aria-invalid", "true")); $("#custMsg").textContent = t(bad[0][1]); F(bad[0][0]).focus(); return; }
+    cust = who; store.set("cust", who);
+    const lines = list.map(l => ({ ...l, p: byId(l.id) })).filter(l => l.p && !l.p.deleted);
+    if (!lines.length) return;
+    const c = calc(lines), code = newCode();
+    const items = lines.map(l => ({ id: String(l.p.id), name: `${l.p.g?.ar || ""} — ${l.p.c?.ar || ""}`, name_en: `${l.p.g?.en || ""} — ${l.p.c?.en || ""}`, img: l.p.img, size: l.size, qty: l.qty, price: l.p.price }));
+    const saved = saveOrder({ code, customer_name: who.name, city: who.city, address: who.address, phone: who.phone, items, subtotal: c.subtotal, discount: c.discount, total: c.total, lang });
+    const link = waLink(orderText(lines, c, who, code));
+    const w = window.open(link, "_blank");
+    if (w) { try { w.opener = null; } catch {} } else location.href = link;
+    const btn = $("#sendWa"); btn.disabled = true;
+    saved.then(() => { list = []; store.set("list", list); updateBadge(); app.innerHTML = `<div class="view">${thanksView(code)}</div>`; scrollTo(0, 0); });
+  });
 }
 function notFound() { return `<section class="cat-hero"><div class="wrap"><h1>404</h1><p>${esc(t("notFound"))}</p><p style="margin-top:20px"><a class="btn" href="#/">${esc(t("backHome"))}</a></p></div></section>`; }
 
