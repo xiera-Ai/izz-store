@@ -206,7 +206,7 @@ function drawOrders() {
         <h3><span class="code" dir="ltr">${esc(o.code)}</span><span class="st${o.status === "new" ? " st-new" : ""}" style="display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--surface)">${esc(ST[o.status] || o.status)}</span><span class="when">${esc(dt.format(new Date(o.created_at)))}</span></h3>
         <dl>
           <dt>الاسم</dt><dd dir="ltr" style="text-align:right">${esc(o.customer_name)}</dd>
-          <dt>المدينة</dt><dd dir="ltr" style="text-align:right">${esc(o.city)}</dd>
+          <dt>المنطقة</dt><dd dir="ltr" style="text-align:right">${esc(o.district && o.province ? o.district + " / " + o.province : o.city)}</dd>
           <dt>العنوان</dt><dd dir="ltr" style="text-align:right">${esc(o.address)}</dd>
           <dt>التليفون</dt><dd dir="ltr" style="text-align:right">${esc(o.phone)}</dd>
         </dl>

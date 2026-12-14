@@ -89,7 +89,8 @@ function buildNav() {
     <li><details class="d-contact" style="transition-delay:.42s"><summary>${esc(t("contact"))}</summary>
       <a class="d-link" href="https://www.instagram.com/izzstore.tr/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span><small>Instagram</small><b dir="ltr">@izzstore.tr</b></span></a>
       <a class="d-link" href="${waLink(t("waHello"))}" target="_blank" rel="noopener">${ICON_WA}<span><small>WhatsApp</small><b dir="ltr">${esc(waPretty())}</b></span></a>
-    </details></li></ul>
+    </details></li>
+    <li><a href="#/orders" ${location.hash === "#/orders" ? 'aria-current="page"' : ""} style="transition-delay:.46s">${esc(t("myOrders"))}${myOrders.length ? `<small class="num">${N(myOrders.length)}</small>` : ""}</a></li></ul>
     <details class="d-how"><summary>${esc(t("stepsH"))}</summary><ol>${[1, 2, 3, 4].map(n => `<li><b class="num">${lang === "ar" ? "١٢٣٤"[n - 1] : n}</b><div><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div></li>`).join("")}</ol></details>`;
   if (lang !== "ar") $("#drawerNav .tag") && ($("#drawerNav .tag").textContent = lang === "tr" ? "4 = 999 ₺" : "4 for 999 ₺");
 }
@@ -377,16 +378,122 @@ function listView() {
       <h2>${esc(t("custH"))}</h2>
       <p class="note">${esc(t("latinHint"))}</p>
       <label>${esc(t("fName"))}<input name="name" autocomplete="name" maxlength="80" dir="ltr" lang="tr" placeholder="Ahmet Yilmaz" value="${esc(cust.name || "")}"></label>
-      <label>${esc(t("fCity"))}<input name="city" autocomplete="address-level2" maxlength="80" dir="ltr" lang="tr" placeholder="Istanbul / Fatih" value="${esc(cust.city || "")}"></label>
-      <label>${esc(t("fAddr"))}<textarea name="address" autocomplete="street-address" maxlength="300" dir="ltr" lang="tr" rows="3" placeholder="Mahalle, Sokak, No, Daire">${esc(cust.address || "")}</textarea></label>
+      ${comboField("province", t("fProv"), cust.province, "Ankara")}
+      ${comboField("district", t("fDist"), cust.district, "Keçiören", !cust.province)}
+      <label>${esc(t("fAddr"))}<textarea name="address" autocomplete="street-address" maxlength="300" dir="ltr" lang="tr" rows="3" placeholder="Mahalle, Sokak, Bina No, Daire">${esc(cust.address || "")}</textarea></label>
       <label>${esc(t("fPhone"))}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="+90 5xx xxx xx xx" value="${esc(cust.phone || "")}"></label>
       <p class="cust-err" id="custMsg" role="alert"></p>
       <button class="btn" id="sendWa" type="submit">${esc(t("sendOrder"))}</button>
     </form></aside></div></section>`;
 }
 let cust = store.get("cust", {});
+
+/* ---------- province / district pickers ---------- */
+let TR = null;
+const loadTR = () => TR ? Promise.resolve(TR) : fetch("data/tr-districts.json?v=1").then(r => r.json()).then(d => {
+  const co = new Intl.Collator("tr");
+  TR = new Map(d.sort((a, b) => co.compare(a[0], b[0])).map(([p, ds]) => [p, [...ds].sort(co.compare)]));
+  return TR;
+});
+const fold = v => String(v || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+function comboField(name, label, value, ph, disabled) {
+  const id = "cb-" + name;
+  return `<div class="combo" data-combo="${name}"><label for="${id}">${esc(label)}</label>
+    <div class="combo-box"><input id="${id}" name="${name}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" spellcheck="false" maxlength="60" dir="ltr" lang="tr" placeholder="${esc(t("searchOr"))} ${esc(ph)}" value="${esc(value || "")}"${disabled ? " disabled" : ""}>
+    <svg class="combo-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <ul class="combo-list" id="${id}-list" role="listbox" aria-label="${esc(label)}" hidden></ul></div>`;
+}
+function wireCombo(root, getOptions, onPick) {
+  const input = root.querySelector("input"), ul = root.querySelector("ul");
+  let items = [], active = -1;
+  const close = () => { ul.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
+  const setActive = i => {
+    active = i; [...ul.children].forEach((li, j) => li.setAttribute("aria-selected", j === i));
+    const li = ul.children[i]; if (li && li.id) { input.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); }
+  };
+  const show = () => {
+    const all = getOptions(); if (!all.length) { close(); return; }
+    const q = fold(input.value), cur = all.find(o => fold(o) === q);
+    items = !q || cur ? all : [...all.filter(o => fold(o).startsWith(q)), ...all.filter(o => !fold(o).startsWith(q) && fold(o).includes(q))];
+    ul.innerHTML = items.length ? items.map((o, i) => `<li id="${input.id}-o${i}" role="option" aria-selected="false" data-i="${i}"${cur === o ? ' class="cur"' : ""}>${esc(o)}</li>`).join("") : `<li class="none" aria-disabled="true">${esc(t("noMatch"))}</li>`;
+    ul.hidden = false; input.setAttribute("aria-expanded", "true");
+    if (cur) setActive(items.indexOf(cur)); else active = -1;
+  };
+  const pick = i => { const v = items[i]; if (v == null) return; input.value = v; input.removeAttribute("aria-invalid"); close(); onPick(v); };
+  input.addEventListener("focus", show);
+  input.addEventListener("click", show);
+  input.addEventListener("input", () => { onPick(null, true); show(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (ul.hidden) show(); setActive(Math.min(active + 1, items.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
+    else if (e.key === "Enter" && !ul.hidden) { e.preventDefault(); pick(active >= 0 ? active : items.length === 1 ? 0 : -1); }
+    else if (e.key === "Escape") close();
+  });
+  ul.addEventListener("mousedown", e => e.preventDefault());
+  ul.addEventListener("click", e => { const li = e.target.closest("[data-i]"); if (li) pick(+li.dataset.i); });
+  input.addEventListener("blur", () => {
+    const m = getOptions().find(o => fold(o) === fold(input.value));
+    if (m) { input.value = m; onPick(m, false, true); }
+    setTimeout(close, 0);
+  });
+}
+
+/* ---------- my orders (kept on this device) ---------- */
+let myOrders = store.get("orders", []);
+const rememberOrder = (code, phone) => { myOrders = [{ code, phone, at: Date.now() }, ...myOrders.filter(o => o.code !== code)].slice(0, 30); store.set("orders", myOrders); };
+async function fetchMyOrders(entries) {
+  const cfg = window.IZZ_SB || {}; if (!cfg.url || !cfg.key || !entries.length) return [];
+  const byPhone = new Map(); entries.forEach(o => { const k = String(o.phone).replace(/\D/g, "").slice(-10); if (!byPhone.has(k)) byPhone.set(k, []); byPhone.get(k).push(o.code); });
+  const res = await Promise.all([...byPhone].map(([phone, codes]) => fetch(cfg.url + "/rest/v1/rpc/my_orders", {
+    method: "POST", headers: { apikey: cfg.key, "Content-Type": "application/json" }, body: JSON.stringify({ p_codes: codes, p_phone: phone })
+  }).then(r => r.ok ? r.json() : null).catch(() => null)));
+  if (res.every(r => r === null)) return null;
+  return res.flat().filter(Boolean).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+}
+const ST_FLOW = ["new", "confirmed", "shipped", "done"];
+function orderCard(o) {
+  const items = Array.isArray(o.items) ? o.items : [];
+  const name = it => { const p = byId(it.id); return p ? `${L(p.g)} — ${L(p.c)}` : (lang === "ar" ? it.name : it.name_en || it.name); };
+  const step = ST_FLOW.indexOf(o.status), when = new Date(o.created_at).toLocaleDateString(lang === "ar" ? "ar-EG" : lang === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return `<article class="mo-card${o.status === "cancelled" ? " off" : ""}">
+    <header><div><b dir="ltr" class="mo-code">${esc(o.code)}</b><small>${esc(when)}</small></div><span class="mo-st st-${esc(o.status)}">${esc(t("st_" + o.status))}</span></header>
+    ${o.status !== "cancelled" ? `<ol class="mo-track" aria-label="${esc(t("st_" + o.status))}">${ST_FLOW.map((k, i) => `<li class="${i <= step ? "on" : ""}${i === step ? " now" : ""}"><i></i><span>${esc(t("st_" + k))}</span></li>`).join("")}</ol>` : ""}
+    <ul class="mo-items">${items.map(it => `<li><img src="${esc(it.img || "")}" alt="" loading="lazy"><span>${esc(name(it))}<small>${esc(t("size"))}: ${esc(it.size)} · ×${N(it.qty)}</small></span></li>`).join("")}</ul>
+    <footer><span>${esc(t("total"))}</span><b class="num">${fmt(o.total)}</b></footer></article>`;
+}
+function ordersView() {
+  return `<section class="list-page mo"><div class="wrap" style="display:block"><h1>${esc(t("myOrders"))}</h1>
+    <div id="moBody">${myOrders.length ? `<p class="empty" style="padding:20px 0">${esc(t("loading"))}</p>` : `<p class="empty" style="padding:20px 0 8px">${esc(t("noOrders"))}</p>`}</div>
+    <form class="mo-find" id="moFind" novalidate><h2>${esc(t("findH"))}</h2><p class="note">${esc(t("findP"))}</p>
+      <div class="mo-find-row"><label>${esc(t("orderNo"))}<input name="code" dir="ltr" maxlength="10" placeholder="IZZ-XXXXXX" autocomplete="off" spellcheck="false"></label>
+      <label>${esc(t("fPhone"))}<input name="phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" placeholder="+90 5xx xxx xx xx" value="${esc(cust.phone || "")}"></label>
+      <button class="btn" type="submit">${esc(t("findBtn"))}</button></div><p class="cust-err" id="moMsg" role="alert"></p></form>
+  </div></section>`;
+}
+async function wireOrders() {
+  const body = $("#moBody"), form = $("#moFind");
+  const draw = async () => {
+    if (!myOrders.length) return;
+    const rows = await fetchMyOrders(myOrders);
+    if (!$("#moBody")) return;
+    if (rows === null) { body.innerHTML = `<p class="empty" style="padding:20px 0">${esc(t("ordersFail"))}</p>`; return; }
+    if (!rows.length) { body.innerHTML = `<p class="empty" style="padding:20px 0 8px">${esc(t("noOrders"))}</p>`; return; }
+    const groups = [["moActive", rows.filter(o => ["new", "confirmed", "shipped"].includes(o.status))], ["moDone", rows.filter(o => o.status === "done")], ["moCancelled", rows.filter(o => o.status === "cancelled")]];
+    body.innerHTML = groups.filter(([, g]) => g.length).map(([k, g]) => `<section class="mo-group"><h2>${esc(t(k))} <small class="num">${N(g.length)}</small></h2><div class="mo-grid">${g.map(orderCard).join("")}</div></section>`).join("");
+  };
+  draw();
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const code = form.code.value.trim().toUpperCase().replace(/\s/g, ""), phone = form.phone.value.trim();
+    if (!/^IZZ-[A-Z0-9]{6}$/.test(code)) { $("#moMsg").textContent = t("badCode"); form.code.focus(); return; }
+    if (!PHONE.test(phone)) { $("#moMsg").textContent = t("badPhone"); form.phone.focus(); return; }
+    $("#moMsg").textContent = "";
+    const rows = await fetchMyOrders([{ code, phone }]);
+    if (!rows || !rows.length) { $("#moMsg").textContent = t("notFoundOrder"); return; }
+    rememberOrder(code, phone); form.code.value = ""; draw();
+  });
+}
 const LATIN_NAME = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ .'-]+$/;
-const LATIN_CITY = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ0-9 .,'\/-]+$/;
 const LATIN_ADDR = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ0-9 .,:;'\/#()\n-]+$/;
 const PHONE = /^\+?[0-9 ()-]{10,20}$/;
 function newCode() {
@@ -406,7 +513,7 @@ function saveOrder(row) {
 function thanksView(code) {
   return `<section class="list-page"><div class="wrap" style="display:block"><h1>${esc(t("thanksH"))}</h1>
     <p class="thanks-code">${esc(t("orderNo"))}: <b dir="ltr">${esc(code)}</b></p>
-    <p class="empty" style="padding:12px 0 28px">${esc(t("thanksP"))}</p><a class="btn" href="#/">${esc(t("browse"))}</a></div></section>`;
+    <p class="empty" style="padding:12px 0 28px">${esc(t("thanksP"))}</p><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><a class="btn" href="#/orders">${esc(t("myOrders"))}</a><a class="link" href="#/">${esc(t("browse"))}</a></div></div></section>`;
 }
 function wireList() {
   document.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { list.splice(+b.dataset.rm, 1); store.set("list", list); updateBadge(); render(); }));
@@ -414,12 +521,24 @@ function wireList() {
   const form = $("#custForm"); if (!form) return;
   const clean = v => v.replace(/\s+/g, " ").trim(), F = n => form.elements.namedItem(n);
   form.querySelectorAll("input,textarea").forEach(el => el.addEventListener("input", () => { el.removeAttribute("aria-invalid"); $("#custMsg").textContent = ""; }));
+  const provBox = form.querySelector('[data-combo="province"]'), distBox = form.querySelector('[data-combo="district"]');
+  loadTR().then(() => {
+    wireCombo(provBox, () => [...TR.keys()], (v, typing, blur) => {
+      const d = F("district");
+      if (typing) { d.disabled = true; d.value = ""; return; }
+      d.disabled = !v; if (v && !(TR.get(v) || []).includes(d.value)) d.value = "";
+      if (v && !blur) setTimeout(() => d.focus(), 0);
+    });
+    wireCombo(distBox, () => TR.get(F("province").value) || [], () => {});
+    if (F("province").value && !TR.has(F("province").value)) { F("province").value = ""; F("district").value = ""; F("district").disabled = true; }
+  }).catch(() => {});
   form.addEventListener("submit", async e => {
     e.preventDefault();
-    const who = { name: clean(F("name").value), city: clean(F("city").value), address: F("address").value.replace(/[ \t]+/g, " ").trim(), phone: clean(F("phone").value) };
+    const who = { name: clean(F("name").value), province: clean(F("province").value), district: clean(F("district").value), address: F("address").value.replace(/[ \t]+/g, " ").trim(), phone: clean(F("phone").value) };
     const bad = [];
     if (who.name.length < 2 || !LATIN_NAME.test(who.name)) bad.push(["name", who.name.length < 2 ? "needName" : "latinOnly"]);
-    if (who.city.length < 2 || !LATIN_CITY.test(who.city)) bad.push(["city", who.city.length < 2 ? "needCity" : "latinOnly"]);
+    if (!TR || !TR.has(who.province)) bad.push(["province", "pickProv"]);
+    else if (!(TR.get(who.province) || []).includes(who.district)) bad.push(["district", "pickDist"]);
     if (who.address.length < 5 || !LATIN_ADDR.test(who.address)) bad.push(["address", who.address.length < 5 ? "needAddr" : "latinOnly"]);
     if (!PHONE.test(who.phone)) bad.push(["phone", "badPhone"]);
     form.querySelectorAll("[aria-invalid]").forEach(x => x.removeAttribute("aria-invalid"));
@@ -430,9 +549,10 @@ function wireList() {
     const c = calc(lines), code = newCode();
     const items = lines.map(l => ({ id: String(l.p.id), name: `${l.p.g?.ar || ""} — ${l.p.c?.ar || ""}`, name_en: `${l.p.g?.en || ""} — ${l.p.c?.en || ""}`, img: l.p.img, size: l.size, qty: l.qty, price: l.p.price }));
     const btn = $("#sendWa"); btn.disabled = true; btn.textContent = t("sending");
-    const ok = await saveOrder({ code, customer_name: who.name, city: who.city, address: who.address, phone: who.phone, items, subtotal: c.subtotal, discount: c.discount, total: c.total, lang });
+    const ok = await saveOrder({ code, customer_name: who.name, city: `${who.district} / ${who.province}`, province: who.province, district: who.district, address: who.address, phone: who.phone, items, subtotal: c.subtotal, discount: c.discount, total: c.total, lang });
     if (!ok) { btn.disabled = false; btn.textContent = t("sendOrder"); $("#custMsg").textContent = t("sendFail"); return; }
-    list = []; store.set("list", list); updateBadge();
+    rememberOrder(code, who.phone);
+    list = []; store.set("list", list); updateBadge(); buildNav();
     app.innerHTML = `<div class="view">${thanksView(code)}</div>`; scrollTo(0, 0);
   });
 }
@@ -477,6 +597,7 @@ function render() {
   else if (parts[0] === "c") html = category(decodeURIComponent(parts[1] || ""), parts[2] && decodeURIComponent(parts[2]));
   else if (parts[0] === "p") { html = product(decodeURIComponent(parts[1])); after = () => wireProduct(decodeURIComponent(parts[1])); }
   else if (parts[0] === "list") { html = listView(); after = wireList; }
+  else if (parts[0] === "orders") { html = ordersView(); after = wireOrders; }
   else if (parts[0] === "contact") { html = home(); after = () => setTimeout(() => $("#contact")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" }), 80); }
   else html = notFound();
   app.innerHTML = `<div class="view">${html}</div>`;

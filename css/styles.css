@@ -528,3 +528,53 @@ footer .ig:hover{color:#E1306C;transform:translateY(-2px)}
 .cust .btn[disabled]{opacity:.6}
 .thanks-code{font-size:20px;margin:10px 0 0}
 .thanks-code b{color:var(--brick);letter-spacing:.04em}
+
+/* ---------- province / district picker ---------- */
+.combo{display:flex;flex-direction:column;gap:6px;position:relative;font-size:14px;font-weight:500}
+.combo-box{position:relative}
+.combo-box input{padding-inline-end:40px}
+.combo-box input:disabled{opacity:.55;cursor:not-allowed}
+.combo-chev{position:absolute;top:50%;right:12px;width:18px;height:18px;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.combo-list{position:absolute;top:100%;left:0;right:0;z-index:30;margin:4px 0 0;padding:6px;list-style:none;max-height:260px;overflow-y:auto;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.16);direction:ltr;text-align:left}
+.combo-list li{min-height:42px;display:flex;align-items:center;padding:0 12px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:500}
+.combo-list li[aria-selected="true"],.combo-list li:hover{background:var(--surface)}
+.combo-list li.cur{color:var(--brick);font-weight:700}
+.combo-list li.none{cursor:default;color:var(--muted)}
+.combo-list li.none:hover{background:none}
+
+/* ---------- my orders ---------- */
+.mo h1{margin-bottom:8px}
+.mo-group{margin-top:28px}
+.mo-group h2{font-size:22px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.mo-group h2 small{font-size:13px;background:var(--surface);border-radius:999px;padding:2px 10px}
+.mo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.mo-card{background:var(--surface);padding:20px;display:flex;flex-direction:column;gap:16px;clip-path:polygon(0 1.5%,100% 0,99% 100%,1% 98.5%)}
+.mo-card.off{opacity:.7}
+.mo-card header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mo-card header div{display:flex;flex-direction:column;gap:2px}
+.mo-code{font-size:17px;letter-spacing:.03em}
+.mo-card header small{color:var(--muted);font-size:13px}
+.mo-st{font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;background:var(--fg);color:var(--bg);white-space:nowrap}
+.mo-st.st-new{background:var(--brick);color:#fff}
+.mo-st.st-cancelled{background:transparent;color:var(--muted);border:1.5px solid var(--line)}
+.mo-track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.mo-track li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11.5px;color:var(--muted);position:relative}
+.mo-track li i{width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line);position:relative;z-index:1}
+.mo-track li::before{content:"";position:absolute;top:6px;inset-inline-end:50%;width:100%;height:2px;background:var(--line)}
+.mo-track li:first-child::before{display:none}
+.mo-track li.on{color:var(--fg);font-weight:700}
+.mo-track li.on i{background:var(--brick);border-color:var(--brick)}
+.mo-track li.on::before{background:var(--brick)}
+.mo-track li.now i{box-shadow:0 0 0 4px color-mix(in srgb,var(--brick) 25%,transparent)}
+.mo-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mo-items li{display:flex;gap:12px;align-items:center;font-size:14px;font-weight:500}
+.mo-items img{width:48px;height:60px;object-fit:contain;background:var(--bg);border-radius:6px;flex:none}
+.mo-items small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.mo-card footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:16px}
+.mo-find{margin-top:40px;padding:22px;border:1.5px solid var(--line);border-radius:16px;display:flex;flex-direction:column;gap:10px;max-width:760px}
+.mo-find h2{margin:0;font-size:19px}
+.mo-find .note{margin:0;color:var(--muted);font-size:14px}
+.mo-find-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.mo-find label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;flex:1;min-width:180px}
+.mo-find input{min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg);text-align:left}
+.mo-find .btn{min-height:48px}
