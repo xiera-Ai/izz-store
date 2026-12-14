@@ -90,7 +90,7 @@ function buildNav() {
       <a class="d-link" href="https://www.instagram.com/izzstore.tr/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span><small>Instagram</small><b dir="ltr">@izzstore.tr</b></span></a>
       <a class="d-link" href="${waLink(t("waHello"))}" target="_blank" rel="noopener">${ICON_WA}<span><small>WhatsApp</small><b dir="ltr">${esc(waPretty())}</b></span></a>
     </details></li></ul>
-    <details class="d-how"><summary>${esc(t("stepsH"))}</summary><ol>${[1, 2, 3, 4, 5].map(n => `<li><b class="num">${lang === "ar" ? "١٢٣٤٥"[n - 1] : n}</b><div><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div></li>`).join("")}</ol></details>`;
+    <details class="d-how"><summary>${esc(t("stepsH"))}</summary><ol>${[1, 2, 3, 4].map(n => `<li><b class="num">${lang === "ar" ? "١٢٣٤"[n - 1] : n}</b><div><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div></li>`).join("")}</ol></details>`;
   if (lang !== "ar") $("#drawerNav .tag") && ($("#drawerNav .tag").textContent = lang === "tr" ? "4 = 999 ₺" : "4 for 999 ₺");
 }
 const drawer = $("#drawer"), scrim = $("#scrim"), burger = $("#burger");
@@ -294,7 +294,7 @@ function home() {
   </section>
   <section class="sec" id="how" aria-labelledby="stH">
     <div class="wrap"><div class="sec-head rv"><h2 id="stH">${esc(t("stepsH"))}</h2></div>
-      <div class="steps">${[1, 2, 3, 4, 5].map(n => `<div class="step rv rv-d${Math.min(n, 3)}"><b class="num">${lang === "ar" ? "١٢٣٤٥"[n - 1] : n}</b><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div>`).join("")}</div></div>
+      <div class="steps">${[1, 2, 3, 4].map(n => `<div class="step rv rv-d${Math.min(n, 3)}"><b class="num">${lang === "ar" ? "١٢٣٤"[n - 1] : n}</b><h3>${esc(t("s" + n + "h"))}</h3><p>${esc(t("s" + n + "p"))}</p></div>`).join("")}</div></div>
   </section>
   ${contactSec()}`;
 }
