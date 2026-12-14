@@ -381,20 +381,14 @@ function listView() {
       <label>${esc(t("fAddr"))}<textarea name="address" autocomplete="street-address" maxlength="300" dir="ltr" lang="tr" rows="3" placeholder="Mahalle, Sokak, No, Daire">${esc(cust.address || "")}</textarea></label>
       <label>${esc(t("fPhone"))}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="+90 5xx xxx xx xx" value="${esc(cust.phone || "")}"></label>
       <p class="cust-err" id="custMsg" role="alert"></p>
-      <button class="btn" id="sendWa" type="submit">${ICON_WA}${esc(t("sendWa"))}</button>
-    </form>
-    <button class="link" type="button" id="copyOrder" style="min-height:44px">${esc(t("copy"))}</button></aside></div></section>`;
+      <button class="btn" id="sendWa" type="submit">${esc(t("sendOrder"))}</button>
+    </form></aside></div></section>`;
 }
 let cust = store.get("cust", {});
 const LATIN_NAME = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ .'-]+$/;
 const LATIN_CITY = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ0-9 .,'\/-]+$/;
 const LATIN_ADDR = /^[A-Za-zÀ-ÖØ-öø-ÿĀ-žçğıöşüÇĞİÖŞÜ0-9 .,:;'\/#()\n-]+$/;
 const PHONE = /^\+?[0-9 ()-]{10,20}$/;
-function orderText(lines, c, who, code) {
-  const head = code ? [t("waHello"), `${t("orderNo")}: ${code}`] : [t("waHello")];
-  const info = who ? ["", `${t("fName")}: ${who.name}`, `${t("fCity")}: ${who.city}`, `${t("fAddr")}: ${who.address}`, `${t("fPhone")}: ${who.phone}`] : [];
-  return [...head, ...lines.map(l => `• ${L(l.p.g)} — ${L(l.p.c)} | ${t("size")}: ${l.size} | ×${l.qty} | ${l.p.price * l.qty} ₺`), "", `${t("waTotal")}: ${c.total} ₺`, ...info].join("\n");
-}
 function newCode() {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", b = new Uint8Array(6);
   crypto.getRandomValues(b);
@@ -404,7 +398,7 @@ function saveOrder(row) {
   const cfg = window.IZZ_SB || {};
   if (!cfg.url || !cfg.key) return Promise.resolve(false);
   return fetch(cfg.url + "/rest/v1/orders", {
-    method: "POST", keepalive: true,
+    method: "POST",
     headers: { apikey: cfg.key, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify(row)
   }).then(r => r.ok).catch(() => false);
@@ -417,11 +411,10 @@ function thanksView(code) {
 function wireList() {
   document.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { list.splice(+b.dataset.rm, 1); store.set("list", list); updateBadge(); render(); }));
   document.querySelectorAll("[data-lq]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.lq, l = list[i], d = +b.dataset.d; if (d < 0 && l.qty <= 1) list.splice(i, 1); else l.qty = Math.max(1, Math.min(20, l.qty + d)); store.set("list", list); updateBadge(); render(); }));
-  $("#copyOrder")?.addEventListener("click", async () => { const lines = list.map(l => ({ ...l, p: byId(l.id) })).filter(l => l.p); try { await navigator.clipboard.writeText(orderText(lines, calc(lines))); toast(esc(t("copied"))); } catch {} });
   const form = $("#custForm"); if (!form) return;
   const clean = v => v.replace(/\s+/g, " ").trim(), F = n => form.elements.namedItem(n);
   form.querySelectorAll("input,textarea").forEach(el => el.addEventListener("input", () => { el.removeAttribute("aria-invalid"); $("#custMsg").textContent = ""; }));
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const who = { name: clean(F("name").value), city: clean(F("city").value), address: F("address").value.replace(/[ \t]+/g, " ").trim(), phone: clean(F("phone").value) };
     const bad = [];
@@ -436,12 +429,11 @@ function wireList() {
     if (!lines.length) return;
     const c = calc(lines), code = newCode();
     const items = lines.map(l => ({ id: String(l.p.id), name: `${l.p.g?.ar || ""} — ${l.p.c?.ar || ""}`, name_en: `${l.p.g?.en || ""} — ${l.p.c?.en || ""}`, img: l.p.img, size: l.size, qty: l.qty, price: l.p.price }));
-    const saved = saveOrder({ code, customer_name: who.name, city: who.city, address: who.address, phone: who.phone, items, subtotal: c.subtotal, discount: c.discount, total: c.total, lang });
-    const link = waLink(orderText(lines, c, who, code));
-    const w = window.open(link, "_blank");
-    if (w) { try { w.opener = null; } catch {} } else location.href = link;
-    const btn = $("#sendWa"); btn.disabled = true;
-    saved.then(() => { list = []; store.set("list", list); updateBadge(); app.innerHTML = `<div class="view">${thanksView(code)}</div>`; scrollTo(0, 0); });
+    const btn = $("#sendWa"); btn.disabled = true; btn.textContent = t("sending");
+    const ok = await saveOrder({ code, customer_name: who.name, city: who.city, address: who.address, phone: who.phone, items, subtotal: c.subtotal, discount: c.discount, total: c.total, lang });
+    if (!ok) { btn.disabled = false; btn.textContent = t("sendOrder"); $("#custMsg").textContent = t("sendFail"); return; }
+    list = []; store.set("list", list); updateBadge();
+    app.innerHTML = `<div class="view">${thanksView(code)}</div>`; scrollTo(0, 0);
   });
 }
 function notFound() { return `<section class="cat-hero"><div class="wrap"><h1>404</h1><p>${esc(t("notFound"))}</p><p style="margin-top:20px"><a class="btn" href="#/">${esc(t("backHome"))}</a></p></div></section>`; }
