@@ -114,7 +114,11 @@ document.addEventListener("click", e => { if (!e.target.closest(".lang")) closeL
 document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { lang = b.dataset.lang; store.set("lang", lang); closeLang(); applyLang(); applyTheme(); route(true); }));
 $("#themeBtn").addEventListener("click", () => { theme = theme === "dark" ? "light" : "dark"; store.set("theme", theme); applyTheme(); });
 document.querySelectorAll("[data-theme-toggle]").forEach(b => b.addEventListener("click", () => $("#themeBtn").click()));
-addEventListener("scroll", () => $(".hdr").classList.toggle("scrolled", scrollY > 8), { passive: true });
+{ const hdr = $(".hdr"); let ly = scrollY, tick = 0;
+  const hs = () => { tick = 0; const y = Math.max(0, scrollY); hdr.classList.toggle("scrolled", y > 8);
+    if (y <= 30 || $("#drawer").classList.contains("open")) { hdr.classList.remove("hide"); ly = y; return; }
+    const d = y - ly; if (Math.abs(d) < 8) return; hdr.classList.toggle("hide", d > 0); ly = y; };
+  addEventListener("scroll", () => { if (!tick) tick = requestAnimationFrame(hs); }, { passive: true }); }
 
 /* ---------- list ---------- */
 const listQty = () => list.reduce((a, l) => a + l.qty, 0);
